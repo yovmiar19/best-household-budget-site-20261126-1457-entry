@@ -24,6 +24,10 @@ if (!existsSync(shotsDir)) fail("screenshots/ is missing");
 
 const shots = readdirSync(shotsDir).filter((name) => !name.startsWith("."));
 if (shots.length < 3 || shots.length > 4) fail(`expected 3 or 4 screenshots, found ${shots.length}`);
+for (const shot of shots) {
+  const size = statSync(join(shotsDir, shot)).size;
+  if (size > 262144) fail(`screenshots/${shot} is ${size} bytes, over the 256 KiB cap`);
+}
 
 mkdirSync(outputDir, { recursive: true });
 cpSync(appDir, join(outputDir, "app"), { recursive: true });
@@ -42,4 +46,4 @@ const dossierBytes = statSync(dossierPath).size;
 if (dossierBytes === 0) fail("dossier.json came out empty");
 if (dossierBytes > 1572864) fail(`dossier.json is ${dossierBytes} bytes, over the 1.5 MiB cap`);
 
-console.log(`budget-site entry written to ${outputDir} (${shots.length} screenshots, dossier.json ${dossierBytes} bytes)`);
+console.log(`budget-site entry written to ${outputDir} (${shots.length} screenshots: ${shots.sort().join(", ")}, dossier.json ${dossierBytes} bytes)`);

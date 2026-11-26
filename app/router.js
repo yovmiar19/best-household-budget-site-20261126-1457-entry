@@ -1,9 +1,9 @@
 // Router and wiring: hash routing, nav state, and every control's behaviour.
-// Views render the HTML; this file makes it all actually work.
+// budget.js renders the HTML; this file makes it all actually work.
 
 import { CATEGORIES } from "./data.js";
 import { getState, addTransaction, updateTransaction, deleteTransaction, toggleBillPaid, addToGoal, addToSinkingFund, setBudget, resetDemoData } from "./store.js";
-import { ROUTES, renderNotFound } from "./views.js";
+import { ROUTES, renderNotFound } from "./budget.js";
 
 const app = document.getElementById("app");
 const navLinks = Array.from(document.querySelectorAll(".nav-link"));
@@ -26,7 +26,7 @@ function currentRoute() {
 function render() {
   const route = currentRoute();
   const renderer = ROUTES[route] || null;
-  if (renderer === renderNotFound || !renderer) {
+  if (!renderer) {
     app.innerHTML = renderNotFound(route);
   } else if (route === "transactions") {
     app.innerHTML = renderer(txnFilters, txnPage);
@@ -142,8 +142,6 @@ document.addEventListener("submit", (event) => {
     if (!CATEGORIES.includes(values.category)) values.category = "Other";
     addTransaction(values);
     resetTxnPage(); // the new row is the newest, so it lands on page 1
-    document.getElementById("add-txn-note").textContent =
-      "Added \"" + values.description + "\" — " + values.category + ", $" + Number(values.amount).toFixed(2) + ". Totals updated everywhere.";
     form.reset();
     const dateInput = form.querySelector('input[name="date"]');
     if (dateInput) dateInput.value = "2026-11-26";

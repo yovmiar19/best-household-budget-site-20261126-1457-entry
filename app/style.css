@@ -104,7 +104,7 @@ main#app { padding-top: 26px; padding-bottom: 40px; min-height: 60vh; }
 }
 .stat-card.stat-bad { border-top-color: var(--red); }
 .stat-label { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #46543f; margin: 0 0 4px; }
-.stat-value { font-size: 2.5rem; font-weight: 800; line-height: 1.1; margin: 0 0 2px; letter-spacing: -0.01em; color: var(--ink); }
+.stat-value { font-size: 1.9rem; font-weight: 800; line-height: 1.1; margin: 0 0 2px; letter-spacing: -0.01em; color: var(--ink); }
 .stat-sub { font-size: 0.86rem; color: #46543f; margin: 0; }
 
 /* ---- alerts row (dashboard) ---- */
@@ -235,6 +235,9 @@ input:focus, select:focus { outline: 3px solid rgba(201, 138, 46, 0.4); border-c
   margin-top: 16px; flex-wrap: wrap;
 }
 .page-indicator { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.pager-note { text-align: center; color: var(--muted); font-size: 0.88rem; margin: 8px 0 0; }
+.goal-target { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+.guide-list li { margin-bottom: 10px; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ---- budgets ---- */
@@ -316,7 +319,7 @@ input:focus, select:focus { outline: 3px solid rgba(201, 138, 46, 0.4); border-c
   .nav-link { padding: 7px 9px; font-size: 0.88rem; }
   h1 { font-size: 1.4rem; }
   .stat-grid { grid-template-columns: 1fr 1fr; }
-  .stat-value { font-size: 2.1rem; }
+  .stat-value { font-size: 1.6rem; }
   .alert-row { grid-template-columns: 1fr; }
   .account-strip { grid-template-columns: 1fr; }
   .two-col { grid-template-columns: 1fr; }

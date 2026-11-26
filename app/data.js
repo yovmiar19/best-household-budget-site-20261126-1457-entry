@@ -25,7 +25,7 @@ export const FICTION_TODAY = { year: 2026, month: 11, day: 26 };
 export const ACCOUNTS = [
   { id: "acc-checking", name: "Checking", balance: 6214, note: "Day-to-day spending" },
   { id: "acc-savings", name: "Savings", balance: 18940, note: "Goals live here" },
-  { id: "acc-emergency", name: "Emergency fund", balance: 9500, note: "About 2 months of essentials" },
+  { id: "acc-emergency", name: "Emergency fund", balance: 9500, note: "2.4 months of essentials" },
 ];
 
 // Long-term debts. The mortgage is the family's housing cost: $1,450 a
@@ -81,10 +81,11 @@ export const GOALS = [
 
 // Sinking funds: small pots saved monthly for bills that arrive in a lump
 // sum, so they never land as a surprise. Same add-money control as goals.
+// targetDate is when the money has to be ready by.
 export const SINKING_FUNDS = [
-  { id: "fund-insurance", name: "Car insurance", target: 888, saved: 592, note: "The next 6-month premium ($148 × 6), saved a little each month." },
-  { id: "fund-home", name: "Home maintenance", target: 1200, saved: 340, note: "Roof, pipes and the washing machine — something always needs fixing." },
-  { id: "fund-gifts", name: "Holiday gifts", target: 600, saved: 410, note: "December gifts for the kids, grandparents and the neighbours." },
+  { id: "fund-insurance", name: "Car insurance", target: 888, saved: 592, targetDate: "2027-05-09", note: "The next 6-month premium ($148 × 6), saved a little each month. The premium renews 9 May 2027." },
+  { id: "fund-home", name: "Home maintenance", target: 1200, saved: 340, targetDate: "2027-06-30", note: "Roof, pipes and the washing machine — something always needs fixing. Target: a full pot by mid-2027." },
+  { id: "fund-gifts", name: "Holiday gifts", target: 600, saved: 410, targetDate: "2026-12-20", note: "December gifts for the kids, grandparents and the neighbours. Ready by 20 December." },
 ];
 
 // Income vs spending for the last six months (used by the trend charts).
