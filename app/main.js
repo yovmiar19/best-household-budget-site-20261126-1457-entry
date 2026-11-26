@@ -2,7 +2,7 @@
 // Views render the HTML; this file makes it all actually work.
 
 import { CATEGORIES } from "./data.js";
-import { getState, addTransaction, updateTransaction, deleteTransaction, toggleBillPaid, addToGoal, setBudget, resetDemoData } from "./store.js";
+import { getState, addTransaction, updateTransaction, deleteTransaction, toggleBillPaid, addToGoal, addToSinkingFund, setBudget, resetDemoData } from "./store.js";
 import { ROUTES, renderNotFound } from "./views.js";
 
 const app = document.getElementById("app");
@@ -10,6 +10,12 @@ const navLinks = Array.from(document.querySelectorAll(".nav-link"));
 
 // Transaction filters live across re-renders of the transactions page.
 const txnFilters = { category: "all", search: "", month: "2026-11" };
+// Which page of the transactions table is showing (8 rows per page).
+let txnPage = 1;
+
+function resetTxnPage() {
+  txnPage = 1;
+}
 
 function currentRoute() {
   const hash = window.location.hash || "#/dashboard";
@@ -23,7 +29,7 @@ function render() {
   if (renderer === renderNotFound || !renderer) {
     app.innerHTML = renderNotFound(route);
   } else if (route === "transactions") {
-    app.innerHTML = renderer(txnFilters);
+    app.innerHTML = renderer(txnFilters, txnPage);
   } else {
     app.innerHTML = renderer();
   }
@@ -55,6 +61,14 @@ document.addEventListener("click", (event) => {
   if (action === "toggle-bill") {
     toggleBillPaid(target.getAttribute("data-id"));
     render();
+  }
+
+  if (action === "txn-prev" || action === "txn-next") {
+    const wanted = Number(target.getAttribute("data-page") || "1");
+    if (Number.isFinite(wanted) && wanted >= 1) {
+      txnPage = wanted;
+      render();
+    }
   }
 
   if (action === "delete-txn") {
@@ -101,6 +115,7 @@ document.addEventListener("click", (event) => {
     txnFilters.category = "all";
     txnFilters.search = "";
     txnFilters.month = "2026-11";
+    resetTxnPage();
     render();
   }
 
@@ -110,6 +125,7 @@ document.addEventListener("click", (event) => {
       txnFilters.category = "all";
       txnFilters.search = "";
       txnFilters.month = "2026-11";
+      resetTxnPage();
       render();
     }
   }
@@ -125,6 +141,7 @@ document.addEventListener("submit", (event) => {
     const values = formValues(form);
     if (!CATEGORIES.includes(values.category)) values.category = "Other";
     addTransaction(values);
+    resetTxnPage(); // the new row is the newest, so it lands on page 1
     document.getElementById("add-txn-note").textContent =
       "Added \"" + values.description + "\" — " + values.category + ", $" + Number(values.amount).toFixed(2) + ". Totals updated everywhere.";
     form.reset();
@@ -151,22 +168,34 @@ document.addEventListener("submit", (event) => {
     const done = document.querySelector(`[data-goal-done="${CSS.escape(goalId)}"]`);
     if (done) done.hidden = false;
   }
+
+  const fundId = form.getAttribute("data-sinking-form");
+  if (fundId) {
+    const values = formValues(form);
+    addToSinkingFund(fundId, values.amount);
+    render();
+    const done = document.querySelector(`[data-sinking-done="${CSS.escape(fundId)}"]`);
+    if (done) done.hidden = false;
+  }
 });
 
 document.addEventListener("input", (event) => {
   const target = event.target;
   if (target.id === "filter-category") {
     txnFilters.category = target.value;
+    resetTxnPage();
     render();
     const back = document.getElementById("filter-category");
     if (back) back.focus();
   }
   if (target.id === "filter-month") {
     txnFilters.month = target.value;
+    resetTxnPage();
     render();
   }
   if (target.id === "filter-search") {
     txnFilters.search = target.value;
+    resetTxnPage();
     // Re-render the table only, so the search box keeps focus and the caret.
     const route = currentRoute();
     if (route !== "transactions") return;

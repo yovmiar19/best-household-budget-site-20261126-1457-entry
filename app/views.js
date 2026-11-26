@@ -2,7 +2,7 @@
 // Views read from the store and never keep their own copy of the numbers,
 // so every edit shows up the moment the page re-renders.
 
-import { HOUSEHOLD, CATEGORIES, CATEGORY_COLORS, MONTHLY_HISTORY } from "./data.js";
+import { HOUSEHOLD, CATEGORIES, CATEGORY_COLORS, MONTHLY_HISTORY, ACCOUNTS, DEBTS, SINKING_FUNDS, FICTION_TODAY } from "./data.js";
 import {
   getState, totalIncome, totalSpending, spendingByCategory, remaining, savingsRate,
   spentForCategory, upcomingBills, money, moneyWhole, prettyDate,
@@ -33,6 +33,92 @@ function categoryLegend(byCategory) {
     <span class="legend-name">${esc(cat)}</span>
     <span class="legend-value">${money(value)}</span>
     <span class="legend-pct">${Math.round((value / total) * 100)}%</span></li>`).join("")}</ul>`;
+}
+
+// Days from the fictional today (26 Nov) to a bill's due day this month.
+// Negative means the bill was due that many days ago.
+function daysUntilDue(bill) {
+  return bill.dueDay - FICTION_TODAY.day;
+}
+
+function dueLabel(bill) {
+  const d = daysUntilDue(bill);
+  if (d > 0) return "due in " + d + (d === 1 ? " day" : " days");
+  if (d === 0) return "due today";
+  return (-d) + (d === -1 ? " day overdue" : " days overdue");
+}
+
+// The three alerts are computed from the live state every render, never
+// hard-coded: the unpaid bill nearest its due date, the budget category
+// closest to its limit, and one positive note about the savings rate.
+function alertCards() {
+  const state = getState();
+  const unpaid = state.bills.filter((b) => !b.paid);
+  const cards = [];
+
+  if (unpaid.length) {
+    // Nearest = the unpaid bill closest to (or least past) its due day.
+    const nearest = unpaid.reduce((best, b) => (daysUntilDue(b) > daysUntilDue(best) ? b : best), unpaid[0]);
+    cards.push(`<article class="alert-card alert-warn">
+      <p class="alert-kind">Bill to pay</p>
+      <p class="alert-main"><strong>${esc(nearest.name)}</strong> — ${money(nearest.amount)}, ${dueLabel(nearest)}</p>
+      <p class="alert-sub">${unpaid.length} bill${unpaid.length === 1 ? "" : "s"} still unpaid this month</p>
+    </article>`);
+  } else {
+    cards.push(`<article class="alert-card alert-good">
+      <p class="alert-kind">Bills</p>
+      <p class="alert-main"><strong>Every bill is paid.</strong></p>
+      <p class="alert-sub">Nothing left due in November</p>
+    </article>`);
+  }
+
+  const rows = state.budgets.map((b) => {
+    const spent = spentForCategory(b.category);
+    return { category: b.category, budget: b.budget, spent, pct: b.budget > 0 ? (spent / b.budget) * 100 : 0 };
+  });
+  const closest = rows.reduce((best, r) => (r.pct > best.pct ? r : best), rows[0]);
+  const over = closest.pct >= 100;
+  cards.push(`<article class="alert-card ${over ? "alert-bad" : "alert-warn"}">
+    <p class="alert-kind">Closest to its limit</p>
+    <p class="alert-main"><strong>${esc(closest.category)}</strong> — ${closest.pct.toFixed(1)}% of its ${money(closest.budget)} budget used</p>
+    <p class="alert-sub">${money(closest.spent)} spent · ${closest.budget - closest.spent >= 0 ? money(closest.budget - closest.spent) + " left" : money(closest.spent - closest.budget) + " over"}</p>
+  </article>`);
+
+  const rate = savingsRate();
+  cards.push(`<article class="alert-card alert-good">
+    <p class="alert-kind">Good news</p>
+    <p class="alert-main"><strong>Savings rate ${rate.toFixed(1)}%</strong> — ${moneyWhole(remaining())} of ${moneyWhole(totalIncome())} income still unspent</p>
+    <p class="alert-sub">Above the 20% rule of thumb, with 4 days of November left</p>
+  </article>`);
+
+  return `<section class="alert-row" aria-label="Things to know">${cards.join("")}</section>`;
+}
+
+function accountsCard() {
+  const totalBalance = ACCOUNTS.reduce((s, a) => s + a.balance, 0);
+  return `<section class="card" aria-label="Accounts and debts">
+    <h2>Accounts &amp; debts</h2>
+    <div class="account-strip">
+      ${ACCOUNTS.map((a) => `
+      <div class="account-item">
+        <p class="account-name">${esc(a.name)}</p>
+        <p class="account-balance">${moneyWhole(a.balance)}</p>
+        <p class="account-note">${esc(a.note)}</p>
+      </div>`).join("")}
+    </div>
+    <p class="account-total">Total across accounts: <strong>${moneyWhole(totalBalance)}</strong></p>
+    <ul class="debt-list">
+      ${DEBTS.map((d) => {
+        const paidOff = ((d.original - d.remaining) / d.original) * 100;
+        return `<li class="debt-row">
+          <div class="debt-head"><span class="debt-name">${esc(d.name)}</span>
+          <span class="debt-figures"><strong>${moneyWhole(d.remaining)}</strong> left of ${moneyWhole(d.original)} · ${money(d.monthly)}/mo</span></div>
+          ${progressBar(paidOff, "#2f6b4f", d.name + " " + Math.round(paidOff) + " percent paid off")}
+          <span class="debt-pct">${Math.round(paidOff)}% paid off</span>
+        </li>`;
+      }).join("")}
+    </ul>
+  </section>`;
 }
 
 export function renderDashboard() {
@@ -68,6 +154,10 @@ export function renderDashboard() {
     ${statCard("Savings rate", rate.toFixed(1) + "%", "Share of income not spent yet", "good")}
   </section>
 
+  ${alertCards()}
+
+  ${accountsCard()}
+
   <section class="two-col">
     <article class="card">
       <h2>Where the money went</h2>
@@ -75,7 +165,7 @@ export function renderDashboard() {
         ${donutChart(slices, income)}
         ${categoryLegend(byCategory)}
       </div>
-      <p class="card-note">Housing is the biggest slice, as it should be — rent plus the car loan. <a href="#/budgets">Check the budgets</a> to see which categories are close to their limit.</p>
+      <p class="card-note">Housing is the biggest slice — the $1,450 mortgage payment on the 1st. <a href="#/budgets">Check the budgets</a> to see which categories are close to their limit.</p>
     </article>
     <article class="card">
       <h2>Income vs spending — last 6 months</h2>
@@ -133,7 +223,9 @@ function transactionRow(t) {
   </tr>`;
 }
 
-export function renderTransactions(filters) {
+const TXN_PAGE_SIZE = 8;
+
+export function renderTransactions(filters, page) {
   const state = getState();
   const f = filters || { category: "all", search: "", month: "2026-11" };
   let list = [...state.transactions];
@@ -145,6 +237,9 @@ export function renderTransactions(filters) {
   if (f.month && f.month !== "all") list = list.filter((t) => t.date.startsWith(f.month));
   list.sort((a, b) => (a.date > b.date ? -1 : a.date < b.date ? 1 : 0));
   const shownTotal = list.reduce((s, t) => s + Number(t.amount), 0);
+  const totalPages = Math.max(1, Math.ceil(list.length / TXN_PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, page || 1), totalPages);
+  const pageRows = list.slice((currentPage - 1) * TXN_PAGE_SIZE, currentPage * TXN_PAGE_SIZE);
 
   const options = [`<option value="all"${f.category === "all" ? " selected" : ""}>All categories</option>`]
     .concat(CATEGORIES.map((c) => `<option value="${esc(c)}"${f.category === c ? " selected" : ""}>${esc(c)}</option>`))
@@ -180,11 +275,17 @@ export function renderTransactions(filters) {
       <table class="txn-table">
         <thead><tr><th>Date</th><th>What</th><th>Category</th><th class="num">Amount</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody id="txn-body">
-          ${list.length ? list.map(transactionRow).join("") : `<tr><td colspan="5" class="empty-row">No transactions match those filters. Try clearing the search.</td></tr>`}
+          ${pageRows.length ? pageRows.map(transactionRow).join("") : `<tr><td colspan="5" class="empty-row">No transactions match those filters. Try clearing the search.</td></tr>`}
         </tbody>
         <tfoot><tr><td colspan="3">Total shown</td><td class="num"><strong>${money(shownTotal)}</strong></td><td></td></tr></tfoot>
       </table>
     </div>
+
+    <nav class="pager" aria-label="Transaction pages">
+      <button type="button" class="btn btn-ghost" data-action="txn-prev" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>← Prev</button>
+      <span class="page-indicator" aria-live="polite">Page ${currentPage} of ${totalPages} · ${list.length} transactions</span>
+      <button type="button" class="btn btn-ghost" data-action="txn-next" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>Next →</button>
+    </nav>
   </section>
 
   <section class="card" id="add-txn-card">
@@ -227,7 +328,8 @@ export function renderBudgets() {
     const spent = spentForCategory(b.category);
     const pct = b.budget > 0 ? (spent / b.budget) * 100 : 0;
     const left = b.budget - spent;
-    const status = pct > 100 ? "Over budget" : pct >= 85 ? "Nearly there" : "On track";
+    // Badge bands: ON TRACK below 80%, NEAR LIMIT 80–99%, OVER at 100%+.
+    const status = pct >= 100 ? "OVER" : pct >= 80 ? "NEAR LIMIT" : "ON TRACK";
     return { ...b, spent, pct, left, status };
   });
 
@@ -254,7 +356,7 @@ export function renderBudgets() {
         <div class="budget-head">
           <span class="budget-name"><span class="dot" style="background:${r.color}"></span>${esc(r.category)}</span>
           <span class="budget-figures"><strong>${money(r.spent)}</strong> of ${money(r.budget)}</span>
-          <span class="budget-status ${r.pct > 100 ? "status-over" : r.pct >= 85 ? "status-warn" : "status-ok"}">${r.status}</span>
+          <span class="budget-status ${r.pct >= 100 ? "status-over" : r.pct >= 80 ? "status-warn" : "status-ok"}">${r.status}</span>
         </div>
         ${progressBar(r.pct, r.color, r.category + " budget " + Math.round(r.pct) + " percent used")}
         <div class="budget-foot">
@@ -290,7 +392,7 @@ export function renderBills() {
   <section class="stat-grid">
     ${statCard("Still to pay", moneyWhole(unpaidTotal), unpaid.length + " bills left in November", unpaid.length ? "" : "good")}
     ${statCard("Already paid", moneyWhole(paidTotal), (bills.length - unpaid.length) + " of " + bills.length + " bills settled", "good")}
-    ${statCard("All bills together", moneyWhole(unpaidTotal + paidTotal), "Rent is the big one — $1,450 on the 1st", "")}
+    ${statCard("All bills together", moneyWhole(unpaidTotal + paidTotal), "The mortgage is the big one — $1,450 on the 1st", "")}
   </section>
 
   <section class="card">
@@ -349,6 +451,30 @@ export function renderGoals() {
         <p class="goal-done" data-goal-done="${g.id}" hidden>Added — nice, it is closer now.</p>
       </article>`;
     }).join("")}
+  </section>
+
+  <section>
+    <h2 class="section-title">Sinking funds</h2>
+    <p class="lede section-sub">Small pots for bills that arrive in a lump sum — car insurance, home repairs, holiday gifts. Same idea as the goals above: a little each month, so the bill never lands as a surprise.</p>
+    <div class="goal-grid">
+      ${state.sinkingFunds.map((f) => {
+        const pct = (f.saved / f.target) * 100;
+        return `<article class="card goal-card">
+          <h2>${esc(f.name)}</h2>
+          <p class="goal-note">${esc(f.note)}</p>
+          <p class="goal-figures"><strong>${moneyWhole(f.saved)}</strong> saved of ${moneyWhole(f.target)}</p>
+          ${progressBar(pct, "#c98a2e", f.name + " " + Math.round(pct) + " percent saved")}
+          <p class="goal-pct">${Math.round(pct)}% · ${money(f.target - f.saved)} to go</p>
+          <form class="goal-form" data-sinking-form="${f.id}">
+            <label>Add to this fund $
+              <input type="number" name="amount" min="1" step="1" placeholder="25" required>
+            </label>
+            <button type="submit" class="btn btn-primary">Add money</button>
+          </form>
+          <p class="goal-done" data-sinking-done="${f.id}" hidden>Added — nice, it is closer now.</p>
+        </article>`;
+      }).join("")}
+    </div>
   </section>
 
   <section class="card tip-card">
@@ -413,7 +539,7 @@ export function renderReports() {
   <section class="card">
     <h2>What the numbers say</h2>
     <ul class="insights">
-      <li><strong>Biggest category:</strong> ${esc(topCat ? topCat[0] : "—")} at ${money(topCat ? topCat[1] : 0)} — ${topShare}% of November spending. It is mostly fixed (rent), so the savings lever is elsewhere.</li>
+      <li><strong>Biggest category:</strong> ${esc(topCat ? topCat[0] : "—")} at ${money(topCat ? topCat[1] : 0)} — ${topShare}% of November spending. It is mostly fixed (the mortgage), so the savings lever is elsewhere.</li>
       <li><strong>Month over month:</strong> spending is ${momChange <= 0 ? "down " + Math.abs(momChange).toFixed(1) + "%" : "up " + momChange.toFixed(1) + "%"} on October (${money(oct ? oct.spending : 0)} → ${money(nov.spending)}), while income rose on Daniel's weekend jobs.</li>
       <li><strong>Savings rate:</strong> ${savingsRate().toFixed(1)}% of November income is still unspent. A household rule of thumb is 20% — this month clears it.</li>
       <li><strong>Groceries:</strong> ${money(spentForCategory("Groceries"))} against a ${money(1050)} budget. The weekly GreenMart shop is steady at $130–$170; the farmers market top-up on the 10th kept the big shop smaller.</li>

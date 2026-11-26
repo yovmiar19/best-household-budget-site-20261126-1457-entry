@@ -1,7 +1,7 @@
 // State store: loads the seed data, keeps edits in localStorage, and offers
 // small helpers the views use to read totals. Nothing here touches the network.
 
-import { HOUSEHOLD, INCOME, BUDGETS, BILLS, GOALS, MONTHLY_HISTORY, TRANSACTIONS } from "./data.js";
+import { HOUSEHOLD, INCOME, BUDGETS, BILLS, GOALS, SINKING_FUNDS, MONTHLY_HISTORY, TRANSACTIONS } from "./data.js";
 
 const STORAGE_KEY = "alvarez-budget-v1";
 
@@ -15,6 +15,7 @@ function defaultState() {
     budgets: clone(BUDGETS),
     bills: clone(BILLS),
     goals: clone(GOALS),
+    sinkingFunds: clone(SINKING_FUNDS),
     transactions: clone(TRANSACTIONS),
     monthlyHistory: clone(MONTHLY_HISTORY),
   };
@@ -33,6 +34,9 @@ function loadStored() {
 }
 
 let state = loadStored() || defaultState();
+// A state saved before sinking funds existed has no sinkingFunds array;
+// fill it from the seed data instead of crashing the Goals page.
+if (!Array.isArray(state.sinkingFunds)) state.sinkingFunds = clone(SINKING_FUNDS);
 
 function save() {
   try {
@@ -146,6 +150,16 @@ export function addToGoal(id, amount) {
   if (!goal) return false;
   const value = Math.max(0, Math.round(Number(amount || 0) * 100) / 100);
   goal.saved = Math.min(goal.target, Math.round((goal.saved + value) * 100) / 100);
+  save();
+  return true;
+}
+
+// Same rule as goals: money added to a sinking fund can never pass its target.
+export function addToSinkingFund(id, amount) {
+  const fund = state.sinkingFunds.find((f) => f.id === id);
+  if (!fund) return false;
+  const value = Math.max(0, Math.round(Number(amount || 0) * 100) / 100);
+  fund.saved = Math.min(fund.target, Math.round((fund.saved + value) * 100) / 100);
   save();
   return true;
 }

@@ -15,6 +15,27 @@ export const HOUSEHOLD = {
   currency: "USD",
 };
 
+// The demo's fictional "today": late in November, so most bills are already
+// settled and the ones still unpaid are the ones to chase.
+export const FICTION_TODAY = { year: 2026, month: 11, day: 26 };
+
+// Bank balances at the end of 26 November 2026. These are the balances the
+// family actually holds; the savings goals on the Goals page are the
+// earmarked slices of the Savings account, not extra money.
+export const ACCOUNTS = [
+  { id: "acc-checking", name: "Checking", balance: 6214, note: "Day-to-day spending" },
+  { id: "acc-savings", name: "Savings", balance: 18940, note: "Goals live here" },
+  { id: "acc-emergency", name: "Emergency fund", balance: 9500, note: "About 2 months of essentials" },
+];
+
+// Long-term debts. The mortgage is the family's housing cost: $1,450 a
+// month, which is also the Housing budget's biggest line. The car loan is
+// $342 a month, inside Transport.
+export const DEBTS = [
+  { id: "debt-mortgage", name: "Mortgage — Maple Street house", original: 260000, remaining: 212400, monthly: 1450 },
+  { id: "debt-car", name: "Car loan — Honda CR-V", original: 24500, remaining: 8084, monthly: 342 },
+];
+
 // Monthly income, one row per earner.
 export const INCOME = [
   { id: "inc-maya", source: "Maya — teaching salary", amount: 3450, day: 1 },
@@ -39,7 +60,7 @@ export const BUDGETS = [
 
 // Recurring bills with their usual due day of the month.
 export const BILLS = [
-  { id: "bill-rent", name: "Rent — Maple Street apartment", amount: 1450, dueDay: 1, category: "Housing", paid: true },
+  { id: "bill-mortgage", name: "Mortgage — Maple Street house", amount: 1450, dueDay: 1, category: "Housing", paid: true },
   { id: "bill-electric", name: "City electric", amount: 128, dueDay: 12, category: "Utilities", paid: true },
   { id: "bill-water", name: "Water & sewer", amount: 64, dueDay: 12, category: "Utilities", paid: true },
   { id: "bill-internet", name: "Internet — 300 Mbps", amount: 59, dueDay: 18, category: "Utilities", paid: false },
@@ -58,6 +79,14 @@ export const GOALS = [
   { id: "goal-rainy", name: "Rainy-day fund", target: 3000, saved: 2750, note: "Three months of essentials, kept separate so it is never spent by accident." },
 ];
 
+// Sinking funds: small pots saved monthly for bills that arrive in a lump
+// sum, so they never land as a surprise. Same add-money control as goals.
+export const SINKING_FUNDS = [
+  { id: "fund-insurance", name: "Car insurance", target: 888, saved: 592, note: "The next 6-month premium ($148 × 6), saved a little each month." },
+  { id: "fund-home", name: "Home maintenance", target: 1200, saved: 340, note: "Roof, pipes and the washing machine — something always needs fixing." },
+  { id: "fund-gifts", name: "Holiday gifts", target: 600, saved: 410, note: "December gifts for the kids, grandparents and the neighbours." },
+];
+
 // Income vs spending for the last six months (used by the trend charts).
 export const MONTHLY_HISTORY = [
   { key: "2026-06", label: "Jun", income: 7420, spending: 6180 },
@@ -71,7 +100,7 @@ export const MONTHLY_HISTORY = [
 // Seeded transactions for November 2026. Amounts are spending (positive numbers).
 // id, date (YYYY-MM-DD), description, category, amount.
 export const TRANSACTIONS = [
-  { id: "t01", date: "2026-11-01", description: "Rent — Maple Street apartment", category: "Housing", amount: 1450 },
+  { id: "t01", date: "2026-11-01", description: "Mortgage — Maple Street house", category: "Housing", amount: 1450 },
   { id: "t02", date: "2026-11-01", description: "Weekly shop — GreenMart", category: "Groceries", amount: 164.2 },
   { id: "t03", date: "2026-11-02", description: "Gas — Shell, 12.4 gal", category: "Transport", amount: 41.8 },
   { id: "t04", date: "2026-11-03", description: "School lunches — Sofia & Leo", category: "Kids & school", amount: 48 },
