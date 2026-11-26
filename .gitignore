@@ -1,4 +1,9 @@
-node_modules/
+# HomeLedger budget site — build outputs and editor files
 out/
+node_modules/
+bundle-parent.tar.gz
 .DS_Store
 *.log
+screenshots/*.tmp
+.playwright/
+test-results/

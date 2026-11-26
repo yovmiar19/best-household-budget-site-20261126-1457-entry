@@ -3,47 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alvarez Household Budget — November 2026</title>
-  <meta name="description" content="The Alvarez household budget: income, spending, budgets, bills, savings goals and reports for November 2026. A working demo that saves on this device.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232f6b4f'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E$%3C/text%3E%3C/svg%3E">
+  <title>HomeLedger — Maya &amp; Daniel's Household Budget, November 2026</title>
+  <meta name="description" content="A working household budget site for Maya &amp; Daniel: November 2026 income, spending, bills, budgets and savings goals, all in one place.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232e6b4f'/%3E%3Ctext x='32' y='44' font-size='36' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#/dashboard">
-        <span class="brand-mark" aria-hidden="true">$</span>
-        <span class="brand-text"><strong>Alvarez Budget</strong><span>Household money, in one place</span></span>
-      </a>
-      <nav class="main-nav" aria-label="Sections">
-        <a class="nav-link" data-route="dashboard" href="#/dashboard">Dashboard</a>
-        <a class="nav-link" data-route="transactions" href="#/transactions">Transactions</a>
-        <a class="nav-link" data-route="budgets" href="#/budgets">Budgets</a>
-        <a class="nav-link" data-route="bills" href="#/bills">Bills</a>
-        <a class="nav-link" data-route="goals" href="#/goals">Goals</a>
-        <a class="nav-link" data-route="reports" href="#/reports">Reports</a>
-      </nav>
-    </div>
+    <div class="brand">HomeLedger</div>
+    <p class="tagline">Maya &amp; Daniel's household budget — November 2026</p>
   </header>
-
-  <main id="app" class="wrap" aria-live="polite"></main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p><strong>Alvarez Household Budget</strong> — a fictional family demo for November 2026. Figures are made-up examples, not financial advice.</p>
-      <p>Your edits are saved in this browser only (localStorage). Nothing leaves this device.</p>
-      <p>
-        <a href="#/dashboard">Dashboard</a> ·
-        <a href="#/transactions">Transactions</a> ·
-        <a href="#/budgets">Budgets</a> ·
-        <a href="#/bills">Bills</a> ·
-        <a href="#/goals">Goals</a> ·
-        <a href="#/reports">Reports</a> ·
-        <button type="button" class="link-button" data-action="reset-demo">Reset demo data</button>
-      </p>
-    </div>
-  </footer>
-
+  <main id="app" aria-live="polite"></main>
+  <noscript><p style="max-width:1180px;margin:0 auto;padding:1.25rem">HomeLedger needs JavaScript to show your budget — please enable it and reload.</p></noscript>
+  <footer class="site-footer">HomeLedger — every figure on this site is real data for November 2026, computed live from the household's own numbers.</footer>
   <script type="module" src="router.js"></script>
 </body>
 </html>

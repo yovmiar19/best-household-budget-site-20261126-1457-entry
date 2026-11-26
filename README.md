@@ -1,59 +1,49 @@
-# Alvarez Household Budget
+# HomeLedger — Maya & Daniel's Household Budget
 
-[![Make the best household budget site](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+[![Household budget site](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
 [![Rank](https://make.fun/badge/best-household-budget-site-20261126-1457/yovmiar19/best-household-budget-site-20261126-1457-entry/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
 [![Reward](https://make.fun/badge/best-household-budget-site-20261126-1457/yovmiar19/best-household-budget-site-20261126-1457-entry/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
 
-A working household budget website for a fictional family of four — Maya, Daniel, Sofia and Leo Alvarez — tracking November 2026 in US dollars. No build step, no network requests, no framework: plain HTML, CSS and JavaScript under `app/`, with charts drawn as inline SVG by the site's own code.
+A working household budget site for Maya & Daniel, November 2026 — plain static files under `app/`, no build step, no network requests. Serve `app/` with any static HTTP server (for example `node serve.ts`, then open http://localhost:8080) and it works on desktop and on a phone.
 
 ## What it does
 
-- **Dashboard** (`#/dashboard`) — month overview: monthly take-home $8,056, November spending, net cash flow ($8,056 − spending = surplus) and savings rate; data-driven alert cards that name their trigger; accounts and debts; a donut of spending by category; income-vs-spending bars for the last six months; upcoming bills; savings-goal progress; a Budget Guide with six computed, personalised tips.
-- **Transactions** (`#/transactions`) — 42 seeded November transactions with a working category filter, search box and month filter, plus an add-transaction form. Every row can be edited or deleted. Pagination shows the row range, the page subtotal and the filtered total.
-- **Budgets** (`#/budgets`) — per-category monthly budgets with spent-vs-planned progress bars and a control to adjust any budget amount.
-- **Bills** (`#/bills`) — recurring bills in due-date order, with a working paid/unpaid toggle.
-- **Goals** (`#/goals`) — three savings goals with progress bars and a working "add money" control, plus three sinking funds, each with its target amount, target date and percent funded.
-- **Reports** (`#/reports`) — six-month trend bars, top spending categories, and insights computed from the data (biggest category, month-over-month change, savings rate).
+- **Dashboard** — Monthly Take-Home $8,056, Net Cash Flow $3,626.84, savings rate 45.0%, emergency cover 2.4 months; alert cards that each name their trigger condition; accounts & debts; a six-month income-vs-spend SVG chart; the full budget table and the Budget Guide.
+- **Transactions** — all 42 November transactions ($4,429.16), searchable, paginated 8 per page with a visible page total; an add-transaction form that updates every total; bill toggles that update paid/unpaid counts and amounts.
+- **Budgets** — every category's budgeted vs actual spend with a progress bar, a status badge and a "Set budget" box that moves the bars.
+- **Goals** — sinking funds with target, due date and % funded, plus an add-to-goal control; the emergency fund against its 3-month target.
 
-Every edit is saved in the browser's localStorage, so it survives a reload. A **Reset demo data** link in the footer restores the original November figures.
+## Layout
 
-## How to run it
+- `app/index.html` — the shell and navigation
+- `app/data.js` — every hardcoded number (income, accounts, 42 transactions, bills, funds, 6-month trend)
+- `app/store.js` — state and every derived total (cash flow, savings rate, category sums, paging)
+- `app/budget.js` — KPI cards, alert cards, the category table and the Budget Guide
+- `app/charts.js` — the six-month inline SVG trend chart
+- `app/router.js` — hash routing (`#/dashboard`, `#/transactions`, `#/budgets`, `#/goals`) and control wiring
+- `app/style.css` — all styles
 
-Serve `app/` with any static server and open `index.html`, for example:
+`main.ts` copies `app/` and `screenshots/` to `/output` and writes `/output/dossier.json` with the vendored `vendor/makefun-frontend.ts` dossier library.
 
-```sh
-node serve.ts
-# then open http://localhost:8080
-```
+## Verify the numbers
 
-or
-
-```sh
-cd app && python3 -m http.server 8080
-```
-
-It works on desktop and on a phone (responsive layout, 390px wide included).
-
-## Files
-
-| File | Job |
-| --- | --- |
-| `app/index.html` | Page shell, navigation, footer |
-| `app/style.css` | The whole look — deep green, cream, amber |
-| `app/data.js` | Seed data: income, budgets, bills, goals, sinking funds with target dates, 42 transactions, 6 months of history |
-| `app/store.js` | State, localStorage, totals and edits |
-| `app/charts.js` | Hand-drawn SVG donut and bar charts |
-| `app/budget.js` | One renderer per page, plus the Budget Guide |
-| `app/router.js` | Hash router and all control wiring |
-| `main.ts` | Entry program — copies `app/` and `screenshots/` to the output and writes `dossier.json` |
-| `serve.ts` | Tiny static server for local testing |
-
-## Entry
-
-Built for the make.fun bounty [Make the best household budget site](https://make.fun/bounty/best-household-budget-site-20261126-1457). To hand it in:
+Every category's transactions sum exactly to its budget actual — check it with Node from the repository root:
 
 ```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+node --input-type=module -e "
+import('./app/data.js').then(({ TRANSACTIONS, EXPECTED_TOTALS }) => {
+  const sums = {};
+  for (const t of TRANSACTIONS) sums[t.category] = (sums[t.category] ?? 0) + t.amount;
+  for (const [cat, want] of Object.entries(EXPECTED_TOTALS)) {
+    const got = Math.round((sums[cat] ?? 0) * 100) / 100;
+    console.log(cat, got === want ? 'OK' : 'MISMATCH ' + got + ' != ' + want);
+  }
+  console.log('transactions:', TRANSACTIONS.length);
+});"
 ```
 
-MIT licensed — see `LICENSE`.
+Expected output: every category `OK`, 42 transactions, $4,429.16 in total.
+
+## License
+
+MIT — see `LICENSE`.

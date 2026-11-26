@@ -1,150 +1,125 @@
-// Seed data for the Alvarez household budget.
-// A fictional family of four: Maya (teacher), Daniel (electrician), Sofia (11) and Leo (8).
-// All figures are in US dollars and belong to November 2026 unless noted.
+// data.js — every hardcoded number the site shows lives here and nowhere else.
+// Household: Maya & Daniel, November 2026. All money in US dollars.
 
 export const HOUSEHOLD = {
-  name: "The Alvarez Household",
-  members: [
-    { name: "Maya", role: "Teacher", income: 3450 },
-    { name: "Daniel", role: "Electrician", income: 4100 },
-    { name: "Sofia", role: "Daughter, 11", income: 0 },
-    { name: "Leo", role: "Son, 8", income: 0 },
-  ],
-  monthLabel: "November 2026",
-  monthKey: "2026-11",
-  currency: "USD",
+  name: 'Maya & Daniel',
+  month: 'November 2026',
 };
 
-// The demo's fictional "today": late in November, so most bills are already
-// settled and the ones still unpaid are the ones to chase.
-export const FICTION_TODAY = { year: 2026, month: 11, day: 26 };
+export const INCOME = {
+  mayaSalary: 3450,
+  danielSalary: 4100,
+  sideJobs: 420,
+  refund: 86,
+};
 
-// Bank balances at the end of 26 November 2026. These are the balances the
-// family actually holds; the savings goals on the Goals page are the
-// earmarked slices of the Savings account, not extra money.
 export const ACCOUNTS = [
-  { id: "acc-checking", name: "Checking", balance: 6214, note: "Day-to-day spending" },
-  { id: "acc-savings", name: "Savings", balance: 18940, note: "Goals live here" },
-  { id: "acc-emergency", name: "Emergency fund", balance: 9500, note: "2.4 months of essentials" },
+  { name: 'Checking', balance: 6214, note: 'everyday spending' },
+  { name: 'Savings', balance: 18940, note: 'long-term savings' },
+  { name: 'Emergency', balance: 9500, note: 'rainy-day fund' },
 ];
 
-// Long-term debts. The mortgage is the family's housing cost: $1,450 a
-// month, which is also the Housing budget's biggest line. The car loan is
-// $342 a month, inside Transport.
-export const DEBTS = [
-  { id: "debt-mortgage", name: "Mortgage — Maple Street house", original: 260000, remaining: 212400, monthly: 1450 },
-  { id: "debt-car", name: "Car loan — Honda CR-V", original: 24500, remaining: 8084, monthly: 342 },
-];
+export const MORTGAGE = { left: 212400, original: 260000 };
 
-// Monthly income, one row per earner.
-export const INCOME = [
-  { id: "inc-maya", source: "Maya — teaching salary", amount: 3450, day: 1 },
-  { id: "inc-daniel", source: "Daniel — electrician pay", amount: 4100, day: 15 },
-  { id: "inc-side", source: "Daniel — weekend wiring jobs", amount: 420, day: 22 },
-  { id: "inc-refund", source: "Utility refund (overpaid)", amount: 86, day: 9 },
-];
-
-// Monthly budget per spending category.
 export const BUDGETS = [
-  { id: "b-housing", category: "Housing", budget: 1650, color: "#2f6b4f" },
-  { id: "b-groceries", category: "Groceries", budget: 1050, color: "#c98a2e" },
-  { id: "b-utilities", category: "Utilities", budget: 380, color: "#4a7fa5" },
-  { id: "b-transport", category: "Transport", budget: 720, color: "#7a5c9e" },
-  { id: "b-dining", category: "Dining out", budget: 240, color: "#b4552d" },
-  { id: "b-kids", category: "Kids & school", budget: 300, color: "#3d8a7a" },
-  { id: "b-fun", category: "Fun & outings", budget: 180, color: "#a34d6e" },
-  { id: "b-subs", category: "Subscriptions", budget: 95, color: "#5b6b7a" },
-  { id: "b-health", category: "Health", budget: 220, color: "#8a6d3b" },
-  { id: "b-other", category: "Other", budget: 150, color: "#6b7f5e" },
+  { category: 'Housing', budget: 1650 },
+  { category: 'Groceries', budget: 1050 },
+  { category: 'Utilities', budget: 380 },
+  { category: 'Transport', budget: 720 },
+  { category: 'Dining out', budget: 240 },
+  { category: 'Kids & school', budget: 300 },
+  { category: 'Fun & outings', budget: 180 },
+  { category: 'Subscriptions', budget: 95 },
+  { category: 'Health', budget: 220 },
+  { category: 'Other', budget: 150 },
 ];
 
-// Recurring bills with their usual due day of the month.
-export const BILLS = [
-  { id: "bill-mortgage", name: "Mortgage — Maple Street house", amount: 1450, dueDay: 1, category: "Housing", paid: true },
-  { id: "bill-electric", name: "City electric", amount: 128, dueDay: 12, category: "Utilities", paid: true },
-  { id: "bill-water", name: "Water & sewer", amount: 64, dueDay: 12, category: "Utilities", paid: true },
-  { id: "bill-internet", name: "Internet — 300 Mbps", amount: 59, dueDay: 18, category: "Utilities", paid: false },
-  { id: "bill-phone", name: "Family mobile plan (4 lines)", amount: 112, dueDay: 20, category: "Utilities", paid: false },
-  { id: "bill-car", name: "Car loan — Honda CR-V", amount: 342, dueDay: 5, category: "Transport", paid: true },
-  { id: "bill-insurance", name: "Car insurance", amount: 148, dueDay: 9, category: "Transport", paid: true },
-  { id: "bill-gym", name: "Community gym (family)", amount: 45, dueDay: 15, category: "Health", paid: false },
-  { id: "bill-stream", name: "Streaming bundle", amount: 32, dueDay: 24, category: "Subscriptions", paid: false },
-  { id: "bill-piano", name: "Sofia — piano lessons", amount: 120, dueDay: 7, category: "Kids & school", paid: true },
-];
-
-// Savings goals.
-export const GOALS = [
-  { id: "goal-vacation", name: "Summer beach trip", target: 2400, saved: 1480, note: "A week at the coast in July — flights, a small rental, ice cream money." },
-  { id: "goal-car", name: "New-to-us family car fund", target: 6000, saved: 2210, note: "Trading the CR-V in 2027; saving the down payment first." },
-  { id: "goal-rainy", name: "Rainy-day fund", target: 3000, saved: 2750, note: "Three months of essentials, kept separate so it is never spent by accident." },
-];
-
-// Sinking funds: small pots saved monthly for bills that arrive in a lump
-// sum, so they never land as a surprise. Same add-money control as goals.
-// targetDate is when the money has to be ready by.
-export const SINKING_FUNDS = [
-  { id: "fund-insurance", name: "Car insurance", target: 888, saved: 592, targetDate: "2027-05-09", note: "The next 6-month premium ($148 × 6), saved a little each month. The premium renews 9 May 2027." },
-  { id: "fund-home", name: "Home maintenance", target: 1200, saved: 340, targetDate: "2027-06-30", note: "Roof, pipes and the washing machine — something always needs fixing. Target: a full pot by mid-2027." },
-  { id: "fund-gifts", name: "Holiday gifts", target: 600, saved: 410, targetDate: "2026-12-20", note: "December gifts for the kids, grandparents and the neighbours. Ready by 20 December." },
-];
-
-// Income vs spending for the last six months (used by the trend charts).
-export const MONTHLY_HISTORY = [
-  { key: "2026-06", label: "Jun", income: 7420, spending: 6180 },
-  { key: "2026-07", label: "Jul", income: 7580, spending: 6905 },
-  { key: "2026-08", label: "Aug", income: 7510, spending: 6450 },
-  { key: "2026-09", label: "Sep", income: 7690, spending: 6120 },
-  { key: "2026-10", label: "Oct", income: 7755, spending: 6395 },
-  { key: "2026-11", label: "Nov", income: 8056, spending: 0 }, // Nov spending is computed from transactions
-];
-
-// Seeded transactions for November 2026. Amounts are spending (positive numbers).
-// id, date (YYYY-MM-DD), description, category, amount.
+// 42 November transactions. Each category's rows sum EXACTLY to its actual spend:
+// Housing 1450.00 · Groceries 984.45 · Utilities 363.00 · Transport 671.60 ·
+// Dining out 213.80 · Kids & school 295.44 · Fun & outings 133.99 ·
+// Subscriptions 58.98 · Health 210.50 · Other 47.40 — total $4,429.16.
+// EXPECTED_TOTALS mirrors those sums so a check script can verify the
+// rows above instead of trusting them by eye.
+export const EXPECTED_TOTALS = {
+  Housing: 1450.0,
+  Groceries: 984.45,
+  Utilities: 363.0,
+  Transport: 671.6,
+  'Dining out': 213.8,
+  'Kids & school': 295.44,
+  'Fun & outings': 133.99,
+  Subscriptions: 58.98,
+  Health: 210.5,
+  Other: 47.4,
+};
 export const TRANSACTIONS = [
-  { id: "t01", date: "2026-11-01", description: "Mortgage — Maple Street house", category: "Housing", amount: 1450 },
-  { id: "t02", date: "2026-11-01", description: "Weekly shop — GreenMart", category: "Groceries", amount: 164.2 },
-  { id: "t03", date: "2026-11-02", description: "Gas — Shell, 12.4 gal", category: "Transport", amount: 41.8 },
-  { id: "t04", date: "2026-11-03", description: "School lunches — Sofia & Leo", category: "Kids & school", amount: 48 },
-  { id: "t05", date: "2026-11-03", description: "Pharmacy — Leo's inhaler refill", category: "Health", amount: 28.5 },
-  { id: "t06", date: "2026-11-04", description: "Pizza night — Tony's", category: "Dining out", amount: 38.75 },
-  { id: "t07", date: "2026-11-05", description: "Car loan — Honda CR-V", category: "Transport", amount: 342 },
-  { id: "t08", date: "2026-11-06", description: "Weekly shop — GreenMart", category: "Groceries", amount: 142.6 },
-  { id: "t09", date: "2026-11-07", description: "Sofia — piano lessons", category: "Kids & school", amount: 120 },
-  { id: "t10", date: "2026-11-08", description: "Cinema — family movie night", category: "Fun & outings", amount: 46 },
-  { id: "t11", date: "2026-11-09", description: "Car insurance — monthly", category: "Transport", amount: 148 },
-  { id: "t12", date: "2026-11-10", description: "Coffee & pastries — Corner Bakery", category: "Dining out", amount: 22.4 },
-  { id: "t13", date: "2026-11-11", description: "Weekly shop — GreenMart", category: "Groceries", amount: 158.9 },
-  { id: "t14", date: "2026-11-12", description: "City electric bill", category: "Utilities", amount: 128 },
-  { id: "t15", date: "2026-11-12", description: "Water & sewer bill", category: "Utilities", amount: 64 },
-  { id: "t16", date: "2026-11-13", description: "Leo — soccer cleats", category: "Kids & school", amount: 54.99 },
-  { id: "t17", date: "2026-11-14", description: "Dinner out — Casa Verde", category: "Dining out", amount: 67.3 },
-  { id: "t18", date: "2026-11-15", description: "Gas — Shell, 11.8 gal", category: "Transport", amount: 39.6 },
-  { id: "t19", date: "2026-11-16", description: "Weekly shop — GreenMart", category: "Groceries", amount: 171.35 },
-  { id: "t20", date: "2026-11-17", description: "Dentist — Maya check-up", category: "Health", amount: 85 },
-  { id: "t21", date: "2026-11-18", description: "Internet — 300 Mbps", category: "Utilities", amount: 59 },
-  { id: "t22", date: "2026-11-19", description: "Sofia — school art supplies", category: "Kids & school", amount: 32.5 },
-  { id: "t23", date: "2026-11-20", description: "Family mobile plan (4 lines)", category: "Utilities", amount: 112 },
-  { id: "t24", date: "2026-11-20", description: "Streaming bundle", category: "Subscriptions", amount: 32 },
-  { id: "t25", date: "2026-11-21", description: "Weekly shop — GreenMart", category: "Groceries", amount: 149.75 },
-  { id: "t26", date: "2026-11-21", description: "Board games — Leo's birthday gift", category: "Fun & outings", amount: 29.99 },
-  { id: "t27", date: "2026-11-22", description: "Brunch — Sunny Side Cafe", category: "Dining out", amount: 44.1 },
-  { id: "t28", date: "2026-11-23", description: "Gas — Shell, 13.1 gal", category: "Transport", amount: 44.2 },
-  { id: "t29", date: "2026-11-24", description: "Music app — family plan", category: "Subscriptions", amount: 16.99 },
-  { id: "t30", date: "2026-11-24", description: "Weekly shop — GreenMart", category: "Groceries", amount: 133.4 },
-  { id: "t31", date: "2026-11-25", description: "Community gym — family", category: "Health", amount: 45 },
-  { id: "t32", date: "2026-11-25", description: "Takeaway — Thai Garden", category: "Dining out", amount: 41.25 },
-  { id: "t33", date: "2026-11-26", description: "Hardware store — faucet washers", category: "Other", amount: 18.6 },
-  { id: "t34", date: "2026-11-26", description: "Library fine — overdue book", category: "Other", amount: 4.5 },
-  { id: "t35", date: "2026-11-02", description: "Bus passes — Maya & Daniel", category: "Transport", amount: 56 },
-  { id: "t36", date: "2026-11-07", description: "Cloud storage — family photos", category: "Subscriptions", amount: 9.99 },
-  { id: "t37", date: "2026-11-15", description: "Sofia — new backpack", category: "Kids & school", amount: 39.95 },
-  { id: "t38", date: "2026-11-18", description: "Haircuts — Daniel & Leo", category: "Health", amount: 52 },
-  { id: "t39", date: "2026-11-23", description: "Zoo tickets — Sunday outing", category: "Fun & outings", amount: 58 },
-  { id: "t40", date: "2026-11-10", description: "Farmers market — vegetables", category: "Groceries", amount: 36.8 },
-  { id: "t41", date: "2026-11-26", description: "Groceries — corner store top-up", category: "Groceries", amount: 27.45 },
-  { id: "t42", date: "2026-11-05", description: "Laundry detergent & cleaning", category: "Other", amount: 24.3 },
+  { date: '2026-11-01', description: 'Mortgage payment', category: 'Housing', amount: 1450.0 },
+  { date: '2026-11-02', description: 'Weekly shop — GreenMart', category: 'Groceries', amount: 128.4 },
+  { date: '2026-11-05', description: 'GreenMart top-up', category: 'Groceries', amount: 96.75 },
+  { date: '2026-11-09', description: 'Weekly shop — GreenMart', category: 'Groceries', amount: 142.1 },
+  { date: '2026-11-12', description: 'Bakery & deli', category: 'Groceries', amount: 87.3 },
+  { date: '2026-11-16', description: 'Weekly shop — GreenMart', category: 'Groceries', amount: 154.6 },
+  { date: '2026-11-19', description: 'Corner market', category: 'Groceries', amount: 118.25 },
+  { date: '2026-11-23', description: 'Weekly shop — GreenMart', category: 'Groceries', amount: 132.9 },
+  { date: '2026-11-27', description: 'Thanksgiving groceries', category: 'Groceries', amount: 124.15 },
+  { date: '2026-11-03', description: 'Electric bill — City Power', category: 'Utilities', amount: 142.0 },
+  { date: '2026-11-08', description: 'Water bill', category: 'Utilities', amount: 68.5 },
+  { date: '2026-11-10', description: 'Internet — FiberHome', category: 'Utilities', amount: 89.0 },
+  { date: '2026-11-14', description: 'Gas bill', category: 'Utilities', amount: 63.5 },
+  { date: '2026-11-01', description: 'Car payment', category: 'Transport', amount: 245.0 },
+  { date: '2026-11-04', description: 'Fuel — Shell', category: 'Transport', amount: 58.4 },
+  { date: '2026-11-11', description: 'Fuel — Shell', category: 'Transport', amount: 72.15 },
+  { date: '2026-11-18', description: 'Fuel — Shell', category: 'Transport', amount: 48.6 },
+  { date: '2026-11-20', description: 'Car insurance (monthly)', category: 'Transport', amount: 187.45 },
+  { date: '2026-11-25', description: 'Parking & transit pass', category: 'Transport', amount: 60.0 },
+  { date: '2026-11-06', description: "Pizza night — Luigi's", category: 'Dining out', amount: 42.6 },
+  { date: '2026-11-13', description: 'Sushi with friends', category: 'Dining out', amount: 56.9 },
+  { date: '2026-11-15', description: 'Sunday brunch', category: 'Dining out', amount: 38.25 },
+  { date: '2026-11-21', description: 'Tacos — food truck', category: 'Dining out', amount: 31.45 },
+  { date: '2026-11-28', description: 'Takeaway Thai', category: 'Dining out', amount: 44.6 },
+  { date: '2026-11-02', description: 'School lunches (week)', category: 'Kids & school', amount: 85.0 },
+  { date: '2026-11-07', description: 'Books & supplies', category: 'Kids & school', amount: 62.44 },
+  { date: '2026-11-10', description: 'After-school art club', category: 'Kids & school', amount: 45.0 },
+  { date: '2026-11-17', description: 'School trip — science museum', category: 'Kids & school', amount: 68.0 },
+  { date: '2026-11-24', description: 'Craft supplies', category: 'Kids & school', amount: 35.0 },
+  { date: '2026-11-08', description: 'Cinema — family film', category: 'Fun & outings', amount: 48.0 },
+  { date: '2026-11-14', description: 'Mini golf', category: 'Fun & outings', amount: 36.5 },
+  { date: '2026-11-22', description: 'Board game — new release', category: 'Fun & outings', amount: 29.49 },
+  { date: '2026-11-29', description: 'Ice cream outing', category: 'Fun & outings', amount: 20.0 },
+  { date: '2026-11-01', description: 'Music streaming', category: 'Subscriptions', amount: 15.49 },
+  { date: '2026-11-05', description: 'Video streaming', category: 'Subscriptions', amount: 12.99 },
+  { date: '2026-11-09', description: 'Cloud storage', category: 'Subscriptions', amount: 9.99 },
+  { date: '2026-11-12', description: 'News app', category: 'Subscriptions', amount: 20.51 },
+  { date: '2026-11-06', description: 'Dentist check-up', category: 'Health', amount: 95.0 },
+  { date: '2026-11-16', description: 'Pharmacy', category: 'Health', amount: 78.5 },
+  { date: '2026-11-26', description: 'Eye test', category: 'Health', amount: 37.0 },
+  { date: '2026-11-18', description: 'Household bits', category: 'Other', amount: 28.9 },
+  { date: '2026-11-30', description: 'Gift wrap & postage', category: 'Other', amount: 18.5 },
 ];
 
-export const CATEGORIES = BUDGETS.map((b) => b.category);
+export const BILLS = [
+  { name: 'Mortgage', amount: 1450, due: '2026-11-01', paid: true },
+  { name: 'Electric — City Power', amount: 142, due: '2026-11-12', paid: true },
+  { name: 'Internet — FiberHome', amount: 89, due: '2026-11-15', paid: true },
+  { name: 'Water', amount: 68.5, due: '2026-11-20', paid: true },
+  { name: 'Gas', amount: 63.5, due: '2026-11-28', paid: false },
+];
 
-export const CATEGORY_COLORS = Object.fromEntries(BUDGETS.map((b) => [b.category, b.color]));
+export const SINKING_FUNDS = [
+  { name: 'Car insurance', saved: 592, target: 888, due: '2027-05-09' },
+  { name: 'Home maintenance', saved: 340, target: 1200, due: '2027-06-30' },
+  { name: 'Holiday gifts', saved: 410, target: 600, due: '2026-12-20' },
+];
+
+// Six months of income vs spend (Jun–Nov 2026) for the trend chart.
+export const TREND = [
+  { month: 'Jun', income: 7812, spend: 4120 },
+  { month: 'Jul', income: 7945, spend: 4385 },
+  { month: 'Aug', income: 8020, spend: 4502 },
+  { month: 'Sep', income: 7890, spend: 4298 },
+  { month: 'Oct', income: 8110, spend: 4610 },
+  { month: 'Nov', income: 8056, spend: 4429.16 },
+];
+
+export const ESSENTIALS_MONTHLY = 4020; // Housing 1650 + Groceries 1050 + Utilities 380 + Transport 720 + Health 220
+export const EMERGENCY_TARGET_MONTHS = 3;

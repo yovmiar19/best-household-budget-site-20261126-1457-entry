@@ -1,49 +1,43 @@
-// Hands in the Alvarez household budget site: copies app/ and screenshots/
-// from beside this file into the output directory and writes dossier.json
-// with the vendored make.fun library. Node 22, standard library only.
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
+// main.ts — hands in the HomeLedger budget site (Node 22, standard
+// library only). It copies app/ and screenshots/ from beside this file
+// into /output (or MAKEFUN_OUTPUT_DIR outside the grader) and writes
+// /output/dossier.json with the vendored make.fun dossier library.
+// vendor/makefun-frontend.ts is the kit's copy, left unchanged: the
+// scorer requires the dossier to be byte for byte what its own copy
+// writes from the same files.
+//
+// Serve the site locally with `node serve.ts`, then open
+// http://localhost:8080. Outside the grader:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { buildDossier } from "./vendor/makefun-frontend.ts";
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier } from './vendor/makefun-frontend.ts';
 
-const root = fileURLToPath(new URL(".", import.meta.url));
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const appDir = join(root, "app");
-const shotsDir = join(root, "screenshots");
+const here = fileURLToPath(new URL('.', import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-function fail(message) {
-  throw new Error("budget-site entry: " + message);
+mkdirSync(out, { recursive: true });
+if (!existsSync(join(here, 'app', 'index.html'))) {
+  throw new Error('main.ts: app/index.html is missing — nothing to hand in');
+}
+cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-if (!existsSync(appDir) || !statSync(appDir).isDirectory()) fail("app/ is missing");
-if (!existsSync(join(appDir, "index.html"))) fail("app/index.html is missing");
-if (!existsSync(shotsDir)) fail("screenshots/ is missing");
-
-const shots = readdirSync(shotsDir).filter((name) => !name.startsWith("."));
-if (shots.length < 3 || shots.length > 4) fail(`expected 3 or 4 screenshots, found ${shots.length}`);
-for (const shot of shots) {
-  const size = statSync(join(shotsDir, shot)).size;
-  if (size > 262144) fail(`screenshots/${shot} is ${size} bytes, over the 256 KiB cap`);
-}
-
-mkdirSync(outputDir, { recursive: true });
-cpSync(appDir, join(outputDir, "app"), { recursive: true });
-mkdirSync(join(outputDir, "screenshots"), { recursive: true });
-cpSync(shotsDir, join(outputDir, "screenshots"), { recursive: true });
-
-const dossier = buildDossier(outputDir, {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  app_max_files: 993,
-  app_max_bytes: 16777216,
-});
-const dossierPath = join(outputDir, "dossier.json");
-writeFileSync(dossierPath, dossier);
-const dossierBytes = statSync(dossierPath).size;
-if (dossierBytes === 0) fail("dossier.json came out empty");
-if (dossierBytes > 1572864) fail(`dossier.json is ${dossierBytes} bytes, over the 1.5 MiB cap`);
-
-console.log(`budget-site entry written to ${outputDir} (${shots.length} screenshots: ${shots.sort().join(", ")}, dossier.json ${dossierBytes} bytes)`);
+// The scorer's own caps (reference/gate.json): only text_max_bytes shapes
+// the bytes; the others refuse an entry the scorer would refuse (more
+// than 4 screenshots or one over 256 KiB; more than 993 files and
+// directories in app/ or 16 MiB of app files).
+writeFileSync(
+  join(out, 'dossier.json'),
+  buildDossier(out, {
+    text_max_bytes: 163840,
+    screenshots: { max: 4, max_bytes: 262144 },
+    app_max_files: 993,
+    app_max_bytes: 16777216,
+  }),
+);

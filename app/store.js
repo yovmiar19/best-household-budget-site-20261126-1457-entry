@@ -1,187 +1,183 @@
-// State store: loads the seed data, keeps edits in localStorage, and offers
-// small helpers the views use to read totals. Nothing here touches the network.
+// store.js — the site's state: transactions, bills and goals, plus every
+// number the pages derive from them. Nothing here is hardcoded twice:
+// totals are computed from data.js so the pages can never disagree.
 
-import { HOUSEHOLD, INCOME, BUDGETS, BILLS, GOALS, SINKING_FUNDS, MONTHLY_HISTORY, TRANSACTIONS } from "./data.js";
+import {
+  ACCOUNTS,
+  BILLS,
+  BUDGETS,
+  EMERGENCY_TARGET_MONTHS,
+  ESSENTIALS_MONTHLY,
+  INCOME,
+  MORTGAGE,
+  SINKING_FUNDS,
+  TRANSACTIONS,
+  TREND,
+} from './data.js';
 
-const STORAGE_KEY = "alvarez-budget-v1";
-
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
+/** Money with two decimals, rounded the way a bank rounds it. */
+export function round2(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
-function defaultState() {
-  return {
-    income: clone(INCOME),
-    budgets: clone(BUDGETS),
-    bills: clone(BILLS),
-    goals: clone(GOALS),
-    sinkingFunds: clone(SINKING_FUNDS),
-    transactions: clone(TRANSACTIONS),
-    monthlyHistory: clone(MONTHLY_HISTORY),
-  };
+/** "$1,234.56" — always two decimals, always a dollar sign. */
+export function money(n) {
+  return '$' + round2(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function loadStored() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.transactions) || !Array.isArray(parsed.budgets)) return null;
-    return parsed;
-  } catch (_err) {
-    return null;
-  }
+/** "$8,056" — whole dollars, for KPI cards. */
+export function moneyWhole(n) {
+  return '$' + Math.round(n).toLocaleString('en-US');
 }
 
-let state = loadStored() || defaultState();
-// A state saved before sinking funds existed has no sinkingFunds array;
-// fill it from the seed data instead of crashing the Goals page.
-if (!Array.isArray(state.sinkingFunds)) state.sinkingFunds = clone(SINKING_FUNDS);
-
-function save() {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (_err) {
-    // Storage full or unavailable (private mode): the page still works in memory.
-  }
-}
-
-export function getState() {
-  return state;
-}
-
-export function resetDemoData() {
-  state = defaultState();
-  save();
-  return state;
-}
+export const state = {
+  transactions: TRANSACTIONS.map((t) => ({ ...t })),
+  bills: BILLS.map((b) => ({ ...b })),
+  funds: SINKING_FUNDS.map((f) => ({ ...f })),
+  budgets: BUDGETS.map((b) => ({ ...b })),
+  page: 1,
+  pageSize: 8,
+  filter: '',
+};
 
 export function totalIncome() {
-  return state.income.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  return INCOME.mayaSalary + INCOME.danielSalary + INCOME.sideJobs + INCOME.refund;
 }
 
-export function totalSpending(txns) {
-  const list = txns || state.transactions;
-  return list.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+export function totalSpent() {
+  return round2(state.transactions.reduce((sum, t) => sum + t.amount, 0));
 }
 
-export function spendingByCategory(txns) {
-  const list = txns || state.transactions;
-  const totals = {};
-  for (const row of list) {
-    totals[row.category] = (totals[row.category] || 0) + Number(row.amount || 0);
-  }
-  return totals;
+export function totalBudget() {
+  return round2(state.budgets.reduce((sum, b) => sum + b.budget, 0));
 }
 
-export function spentForCategory(category) {
-  return state.transactions
-    .filter((row) => row.category === category)
-    .reduce((sum, row) => sum + Number(row.amount || 0), 0);
-}
-
-export function remaining() {
-  return totalIncome() - totalSpending();
+export function netCashFlow() {
+  return round2(totalIncome() - totalSpent());
 }
 
 export function savingsRate() {
-  const income = totalIncome();
-  if (income <= 0) return 0;
-  return Math.max(0, (remaining() / income) * 100);
+  return round2((netCashFlow() / totalIncome()) * 100);
 }
 
-export function budgetFor(category) {
-  const found = state.budgets.find((b) => b.category === category);
-  return found ? Number(found.budget) : 0;
+export function emergencyMonths() {
+  const emergency = ACCOUNTS.find((a) => a.name === 'Emergency').balance;
+  return round2(emergency / ESSENTIALS_MONTHLY);
 }
 
-export function setBudget(category, amount) {
-  const found = state.budgets.find((b) => b.category === category);
-  if (!found) return false;
-  const value = Math.max(0, Math.round(Number(amount) || 0));
-  found.budget = value;
-  save();
-  return true;
+export function emergencyTarget() {
+  return ESSENTIALS_MONTHLY * EMERGENCY_TARGET_MONTHS;
 }
 
-export function addTransaction({ date, description, category, amount }) {
-  const clean = {
-    id: "t" + Date.now().toString(36) + Math.floor(Math.random() * 1000),
-    date: date || HOUSEHOLD.monthKey + "-26",
-    description: String(description || "Untitled expense").trim() || "Untitled expense",
-    category: category || "Other",
-    amount: Math.max(0, Math.round(Number(amount || 0) * 100) / 100),
-  };
-  state.transactions.push(clean);
-  state.transactions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  save();
-  return clean;
+export function emergencyShortfall() {
+  const emergency = ACCOUNTS.find((a) => a.name === 'Emergency').balance;
+  return round2(Math.max(0, emergencyTarget() - emergency));
 }
 
-export function deleteTransaction(id) {
-  const before = state.transactions.length;
-  state.transactions = state.transactions.filter((row) => row.id !== id);
-  if (state.transactions.length !== before) save();
-  return state.transactions.length !== before;
+export function spentByCategory(category) {
+  return round2(
+    state.transactions.filter((t) => t.category === category).reduce((sum, t) => sum + t.amount, 0),
+  );
 }
 
-export function updateTransaction(id, patch) {
-  const row = state.transactions.find((t) => t.id === id);
-  if (!row) return false;
-  if (patch.description !== undefined) row.description = String(patch.description).trim() || row.description;
-  if (patch.category !== undefined) row.category = patch.category;
-  if (patch.amount !== undefined) row.amount = Math.max(0, Math.round(Number(patch.amount || 0) * 100) / 100);
-  if (patch.date !== undefined) row.date = patch.date;
-  state.transactions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  save();
-  return true;
+/** Actual spend per category, as one object: { Housing: 1450, ... }. */
+export function categoryActuals() {
+  const out = {};
+  for (const b of state.budgets) out[b.category] = spentByCategory(b.category);
+  return out;
 }
 
-export function toggleBillPaid(id) {
-  const bill = state.bills.find((b) => b.id === id);
-  if (!bill) return false;
-  bill.paid = !bill.paid;
-  save();
-  return true;
-}
-
-export function addToGoal(id, amount) {
-  const goal = state.goals.find((g) => g.id === id);
-  if (!goal) return false;
-  const value = Math.max(0, Math.round(Number(amount || 0) * 100) / 100);
-  goal.saved = Math.min(goal.target, Math.round((goal.saved + value) * 100) / 100);
-  save();
-  return true;
-}
-
-// Same rule as goals: money added to a sinking fund can never pass its target.
-export function addToSinkingFund(id, amount) {
-  const fund = state.sinkingFunds.find((f) => f.id === id);
-  if (!fund) return false;
-  const value = Math.max(0, Math.round(Number(amount || 0) * 100) / 100);
-  fund.saved = Math.min(fund.target, Math.round((fund.saved + value) * 100) / 100);
-  save();
-  return true;
-}
-
-export function upcomingBills() {
-  return [...state.bills].sort((a, b) => {
-    if (a.paid !== b.paid) return a.paid ? 1 : -1;
-    return a.dueDay - b.dueDay;
+export function budgetRows() {
+  const actuals = categoryActuals();
+  return state.budgets.map((b) => {
+    const actual = actuals[b.category];
+    const pct = b.budget === 0 ? 0 : round2((actual / b.budget) * 100);
+    const status = pct >= 100 ? 'Over budget' : pct >= 80 ? 'Close to limit' : 'On track';
+    return { category: b.category, budget: b.budget, actual, remaining: round2(b.budget - actual), pct, status };
   });
 }
 
-export function money(n) {
-  return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export function biggestCategory() {
+  const rows = budgetRows();
+  return rows.reduce((a, b) => (b.actual > a.actual ? b : a), rows[0]);
 }
 
-export function moneyWhole(n) {
-  return "$" + Math.round(Number(n || 0)).toLocaleString("en-US");
+export function closestToLimit() {
+  const rows = budgetRows().filter((r) => r.pct < 100);
+  return rows.reduce((a, b) => (b.pct > a.pct ? b : a), rows[0]);
 }
 
-export function prettyDate(iso) {
-  const parts = String(iso).split("-");
-  if (parts.length !== 3) return iso;
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return months[Number(parts[1]) - 1] + " " + Number(parts[2]);
+export function unpaidBills() {
+  return state.bills.filter((b) => !b.paid);
+}
+
+export function unpaidTotal() {
+  return round2(unpaidBills().reduce((sum, b) => sum + b.amount, 0));
+}
+
+export function paidBillsCount() {
+  return state.bills.filter((b) => b.paid).length;
+}
+
+export function filteredTransactions() {
+  const q = state.filter.trim().toLowerCase();
+  const rows = [...state.transactions].sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (!q) return rows;
+  return rows.filter(
+    (t) => t.description.toLowerCase().includes(q) || t.category.toLowerCase().includes(q),
+  );
+}
+
+export function pageCount() {
+  return Math.max(1, Math.ceil(filteredTransactions().length / state.pageSize));
+}
+
+export function pageRows() {
+  const rows = filteredTransactions();
+  const start = (state.page - 1) * state.pageSize;
+  return rows.slice(start, start + state.pageSize);
+}
+
+export function pageTotal() {
+  return round2(pageRows().reduce((sum, t) => sum + t.amount, 0));
+}
+
+export function addTransaction(date, description, category, amount) {
+  state.transactions.push({ date, description, category, amount: round2(amount) });
+}
+
+export function toggleBill(name) {
+  const bill = state.bills.find((b) => b.name === name);
+  if (bill) bill.paid = !bill.paid;
+}
+
+export function addToFund(name, amount) {
+  const fund = state.funds.find((f) => f.name === name);
+  if (fund) fund.saved = round2(fund.saved + amount);
+}
+
+export function setBudget(category, amount) {
+  const row = state.budgets.find((b) => b.category === category);
+  if (row) row.budget = round2(amount);
+}
+
+export function fundPct(fund) {
+  return round2((fund.saved / fund.target) * 100);
+}
+
+export function mortgagePaidPct() {
+  return round2(((MORTGAGE.original - MORTGAGE.left) / MORTGAGE.original) * 100);
+}
+
+export function trendMonths() {
+  return TREND;
+}
+
+export function incomeBreakdown() {
+  return [
+    { label: "Maya's salary", amount: INCOME.mayaSalary },
+    { label: "Daniel's salary", amount: INCOME.danielSalary },
+    { label: 'Side jobs', amount: INCOME.sideJobs },
+    { label: 'Refund', amount: INCOME.refund },
+  ];
 }
